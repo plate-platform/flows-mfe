@@ -1,118 +1,75 @@
-<script setup>
-import { ref } from 'vue'
-
-const flows = ref([
-  { name: 'CI/CD Pipeline', status: 'Active', executions: 156, success: '94%' },
-  { name: 'Data Processing', status: 'Active', executions: 892, success: '98%' },
-  { name: 'Backup Workflow', status: 'Scheduled', executions: 45, success: '100%' },
-  { name: 'Deployment Flow', status: 'Active', executions: 234, success: '92%' },
-])
-</script>
-
 <template>
-  <div class="flows-container">
-    <div class="header">
-      <h1>🔄 Flows - Workflow Automation</h1>
-      <p>Design and monitor automated workflows</p>
-    </div>
-    
-    <div class="flows-grid">
-      <div v-for="flow in flows" :key="flow.name" class="flow-card">
-        <h3>{{ flow.name }}</h3>
-        <div class="flow-info">
-          <div class="info-item">
-            <span class="label">Status:</span>
-            <span class="status" :class="flow.status.toLowerCase()">{{ flow.status }}</span>
-          </div>
-          <div class="info-item">
-            <span class="label">Executions:</span>
-            <span class="value">{{ flow.executions }}</span>
-          </div>
-          <div class="info-item">
-            <span class="label">Success Rate:</span>
-            <span class="value">{{ flow.success }}</span>
+  <TokenGate>
+    <div class="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors">
+      <!-- Standalone Navigation (only when not embedded in shell) -->
+      <nav v-if="!isEmbedded" class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z" />
+                </svg>
+              </div>
+              <span class="text-lg font-bold text-slate-900 dark:text-white">Plate Flows</span>
+            </div>
+            <div class="flex items-center gap-6">
+              <router-link
+                v-for="link in navLinks"
+                :key="link.path"
+                :to="link.path"
+                class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                active-class="!text-cyan-600 dark:!text-cyan-400"
+              >
+                {{ link.name }}
+              </router-link>
+              <button
+                @click="logout"
+                class="text-sm font-medium text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
+              >
+                Sign Out
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <router-view />
+      </main>
     </div>
-  </div>
+  </TokenGate>
 </template>
 
-<style scoped>
-.flows-container {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  padding: 2rem;
-  color: white;
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import TokenGate from './components/TokenGate.vue'
+
+const isEmbedded = computed(() => {
+  return window.__PLATE_SHELL__ === true || window.parent !== window
+})
+
+const navLinks = [
+  { name: 'Dashboard', path: '/' },
+  { name: 'Pipelines', path: '/pipelines' },
+  { name: 'Runs', path: '/runs' }
+]
+
+function logout() {
+  localStorage.removeItem('plate_auth_token')
+  window.__PLATE_AUTH_TOKEN__ = null
+  window.location.reload()
 }
 
-.header {
-  margin-bottom: 2rem;
-}
+// Check for dark mode preference
+onMounted(() => {
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark')
+  }
+})
+</script>
 
-.header h1 {
-  font-size: 2.5rem;
-  margin: 0 0 0.5rem 0;
-}
-
-.header p {
-  font-size: 1.1rem;
-  opacity: 0.9;
-}
-
-.flows-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.5rem;
-}
-
-.flow-card {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  padding: 1.5rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.flow-card h3 {
-  margin: 0 0 1rem 0;
-  font-size: 1.3rem;
-}
-
-.flow-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.info-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.info-item .label {
-  font-size: 0.9rem;
-  opacity: 0.8;
-}
-
-.info-item .value {
-  font-weight: 600;
-  font-size: 1.1rem;
-}
-
-.status {
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.status.active {
-  background: rgba(76, 175, 80, 0.9);
-}
-
-.status.scheduled {
-  background: rgba(255, 152, 0, 0.9);
-}
+<style>
+@import './style.css';
 </style>
