@@ -46,14 +46,32 @@
 import { ref, computed, onMounted } from 'vue'
 import TokenGate from './components/TokenGate.vue'
 
-const isEmbedded = computed(() => {
-  return window.__PLATE_SHELL__ === true || window.parent !== window
+const isEmbedded = ref(false)
+
+// Check if running inside shell iframe
+onMounted(() => {
+  // Check if in iframe (most reliable way)
+  const inIframe = window.self !== window.top
+  isEmbedded.value = inIframe || window.__PLATE_SHELL__ === true
+  
+  console.log('[Flows MFE] Embedded check:', {
+    inIframe,
+    hasShellFlag: window.__PLATE_SHELL__ === true,
+    isEmbedded: isEmbedded.value
+  })
+  
+  // Listen for shell indicator via postMessage
+  window.addEventListener('message', (event) => {
+    if (event.data?.type === 'plate:auth:token' || event.data?.type === 'plate:shell:init') {
+      isEmbedded.value = true
+    }
+  })
 })
 
 const navLinks = [
-  { name: 'Dashboard', path: '/' },
-  { name: 'Pipelines', path: '/pipelines' },
-  { name: 'Runs', path: '/runs' }
+  { name: 'Builds', path: '/builds' },
+  { name: 'Deploy Image', path: '/deploy-image' },
+  { name: 'Create Flow', path: '/import' }
 ]
 
 function logout() {
@@ -61,13 +79,6 @@ function logout() {
   window.__PLATE_AUTH_TOKEN__ = null
   window.location.reload()
 }
-
-// Check for dark mode preference
-onMounted(() => {
-  if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    document.documentElement.classList.add('dark')
-  }
-})
 </script>
 
 <style>

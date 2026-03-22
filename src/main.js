@@ -2,6 +2,11 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import './style.css'
+import { useDarkMode } from './composables/useDarkMode'
+
+// Initialize dark mode early
+const { init: initDarkMode } = useDarkMode()
+initDarkMode()
 
 // Set up postMessage listener EARLY to capture permissions before app mounts
 // This handles the race condition where shell sends permissions before Vue components mount

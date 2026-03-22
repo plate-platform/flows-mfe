@@ -144,7 +144,35 @@ export const flowsApi = {
   post: (path, data) => apiRequest('POST', path, data),
   put: (path, data) => apiRequest('PUT', path, data),
   delete: (path) => apiRequest('DELETE', path),
-  patch: (path, data) => apiRequest('PATCH', path, data)
+  patch: (path, data) => apiRequest('PATCH', path, data),
+
+  // VCS Provider operations
+  listVCSProviders: () => apiRequest('GET', '/vcs-providers'),
+  createVCSProvider: (data) => apiRequest('POST', '/vcs-providers', data),
+  deleteVCSProvider: (id) => apiRequest('DELETE', `/vcs-providers/${id}`),
+
+  // Repository operations
+  browseRepositories: (providerId) => apiRequest('GET', `/repositories/browse?provider_id=${providerId}`),
+  listRepositories: (providerId) => {
+    const params = providerId ? `?provider_id=${providerId}` : ''
+    return apiRequest('GET', `/repositories${params}`)
+  },
+  importRepository: (data) => apiRequest('POST', '/repositories', data),
+  deleteRepository: (id) => apiRequest('DELETE', `/repositories/${id}`),
+
+  // Build operations
+  listBuilds: (repositoryId) => {
+    const params = repositoryId ? `?repository_id=${repositoryId}` : ''
+    return apiRequest('GET', `/builds${params}`)
+  },
+  getBuild: (id) => apiRequest('GET', `/builds/${id}`),
+  createBuild: (data) => apiRequest('POST', '/builds', data),
+  triggerBuild: (id) => apiRequest('POST', `/builds/${id}/trigger`),
+  deleteBuild: (id) => apiRequest('DELETE', `/builds/${id}`),
+  syncBuilds: () => apiRequest('POST', '/builds/sync'),
+
+  // Available apps (for Workloads integration)
+  listAvailableApps: () => apiRequest('GET', '/available-apps'),
 }
 
 export default flowsApi
